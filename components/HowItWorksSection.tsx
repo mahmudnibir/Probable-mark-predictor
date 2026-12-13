@@ -93,18 +93,15 @@ export default function HowItWorksSection() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 overflow-x-clip">
       {/* Three-Zone Header */}
       <header className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 min-w-0 whitespace-nowrap shrink-0"
-          >
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-8">
+          <Link href="/" className="flex items-center gap-2 min-w-0 shrink">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-700 text-white shrink-0">
               <Calculator className="w-4 h-4" aria-hidden={true} />
             </span>
-            <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-zinc-900 whitespace-nowrap">
+            <span className="font-display text-sm sm:text-lg font-semibold tracking-tight text-zinc-900 truncate">
               Exam Mark Predictor
             </span>
           </Link>
@@ -119,25 +116,23 @@ export default function HowItWorksSection() {
             >
               Calculator
             </Link>
-            <Link
-              href="/how-it-works"
-              className="text-zinc-900 whitespace-nowrap shrink-0"
-            >
+            <Link href="/how-it-works" className="text-zinc-900 whitespace-nowrap shrink-0">
               How it works
             </Link>
           </nav>
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden={true} />
-            <span>Back to calculator</span>
+            <span className="sm:hidden">Calculator</span>
+            <span className="hidden sm:inline">Back to calculator</span>
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900">
             How it works
@@ -148,7 +143,7 @@ export default function HowItWorksSection() {
         </div>
 
         {/* 3 Concise Steps */}
-        <section className="bg-white border border-zinc-200/80 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           <div>
             <p className="text-xs font-mono font-medium text-emerald-700">01. Rules</p>
             <h2 className="mt-1 text-sm font-semibold text-zinc-900">
@@ -179,8 +174,8 @@ export default function HowItWorksSection() {
         </section>
 
         {/* Formula & Interactive Example Table */}
-        <section className="bg-white border border-zinc-200/80 rounded-2xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-200/80">
+        <section className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200/80">
             <div>
               <h2 className="font-display text-base sm:text-lg font-semibold text-zinc-900">
                 Expected value formula
@@ -189,13 +184,13 @@ export default function HowItWorksSection() {
                 M = mark per right answer · W = negative penalty · R = remaining choices
               </p>
             </div>
-            <div className="rounded-xl bg-zinc-50 border border-zinc-200/80 px-3.5 py-2 font-mono text-xs sm:text-sm text-zinc-800 tabular-nums">
+            <div className="w-full sm:w-auto rounded-xl bg-zinc-50 border border-zinc-200/80 px-3.5 py-2 font-mono text-xs sm:text-sm text-zinc-800 tabular-nums text-center">
               E = (M − (R − 1) × W) ÷ R
             </div>
           </div>
 
           {/* Interactive Scheme Selector Tabs */}
-          <div className="mt-4 flex flex-wrap gap-1.5 p-1 bg-zinc-100 rounded-xl w-fit">
+          <div className="mt-4 grid grid-cols-1 sm:flex sm:flex-wrap gap-1.5 p-1 bg-zinc-100 rounded-xl w-full sm:w-fit">
             {EXAMPLE_SCHEMES.map((item) => {
               const active = item.id === scheme.id;
               return (
@@ -203,7 +198,7 @@ export default function HowItWorksSection() {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedSchemeId(item.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors text-left sm:text-center sm:whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-white text-zinc-900 shadow-xs'
                       : 'text-zinc-600 hover:text-zinc-900'
@@ -215,7 +210,61 @@ export default function HowItWorksSection() {
             })}
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          {/* Mobile Stacked List */}
+          <div className="mt-4 sm:hidden divide-y divide-zinc-100 text-sm">
+            {tiers.map((tier) => {
+              const isPositive = tier.expectedPerQ > 1e-9;
+              const isNegative = tier.expectedPerQ < -1e-9;
+              const hitPct = ((1 / tier.remainingChoices) * 100).toFixed(1);
+              return (
+                <div key={tier.key} className="py-3 first:pt-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-medium text-zinc-900">{tier.title}</span>
+                    <span
+                      className={`font-mono tabular-nums font-semibold ${
+                        isPositive
+                          ? 'text-emerald-800'
+                          : isNegative
+                          ? 'text-amber-700'
+                          : 'text-zinc-700'
+                      }`}
+                    >
+                      {formatSigned(tier.expectedPerQ)} / Q
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-xs text-zinc-500">
+                    <span className="font-mono tabular-nums">
+                      R = {tier.remainingChoices} · {hitPct}% hit
+                    </span>
+                    {tier.remainingChoices === 1 ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden={true} />
+                        <span>Certain</span>
+                      </span>
+                    ) : isPositive ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
+                        <TrendingUp className="w-3.5 h-3.5" aria-hidden={true} />
+                        <span>Net gain</span>
+                      </span>
+                    ) : isNegative ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-amber-700">
+                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden={true} />
+                        <span>Net loss · Skip</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 font-medium text-zinc-600">
+                        <Scale className="w-3.5 h-3.5" aria-hidden={true} />
+                        <span>Break-even</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="mt-4 hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-zinc-200/80 text-zinc-500">

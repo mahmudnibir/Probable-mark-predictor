@@ -301,9 +301,9 @@ export default function CustomSelect({
                         }`}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-2">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                             <span
-                              className={`text-sm truncate ${
+                              className={`text-sm break-words ${
                                 isSelected ? 'font-semibold text-emerald-900' : 'font-medium'
                               } ${tabular ? 'tabular-nums' : ''}`}
                             >
@@ -316,7 +316,7 @@ export default function CustomSelect({
                             )}
                           </div>
                           {option.description && (
-                            <p className="mt-0.5 text-xs text-zinc-500 truncate">
+                            <p className="mt-0.5 text-xs text-zinc-500 line-clamp-2 sm:truncate">
                               {option.description}
                             </p>
                           )}

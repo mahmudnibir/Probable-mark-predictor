@@ -562,18 +562,18 @@ export default function ExamPredictor() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 overflow-x-clip">
       {/* Three-Zone Header */}
       <header className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 min-w-0 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 min-w-0 shrink"
           >
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-700 text-white shrink-0">
               <Calculator className="w-4 h-4" aria-hidden={true} />
             </span>
-            <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-zinc-900 whitespace-nowrap">
+            <span className="font-display text-sm sm:text-lg font-semibold tracking-tight text-zinc-900 truncate">
               Exam Mark Predictor
             </span>
           </Link>
@@ -593,18 +593,18 @@ export default function ExamPredictor() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/how-it-works"
-              className="sm:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-xs font-medium text-zinc-700 transition-colors whitespace-nowrap shrink-0"
+              className="sm:hidden inline-flex items-center gap-1 min-h-[40px] px-2.5 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-xs font-medium text-zinc-700 transition-colors whitespace-nowrap shrink-0"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-emerald-700" aria-hidden={true} />
+              <HelpCircle className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden={true} />
               <span>Guide</span>
             </Link>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-xs sm:text-sm font-medium text-zinc-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 sm:px-3.5 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-xs sm:text-sm font-medium text-zinc-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden={true} />
               <span>Reset</span>
@@ -959,18 +959,18 @@ export default function ExamPredictor() {
             className="lg:col-span-7 bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6"
           >
             {/* Mode Switch Header */}
-            <div className="border-b border-zinc-200/80 pb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="border-b border-zinc-200/80 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
               <div
                 role="tablist"
                 aria-label="Calculator mode"
-                className="inline-flex items-center p-1 bg-zinc-100 rounded-xl"
+                className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center p-1 bg-zinc-100 rounded-xl"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mode === 'estimate'}
                   onClick={() => setMode('estimate')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap text-center cursor-pointer ${
                     mode === 'estimate'
                       ? 'bg-white text-zinc-900 shadow-xs'
                       : 'text-zinc-600 hover:text-zinc-900'
@@ -983,7 +983,7 @@ export default function ExamPredictor() {
                   role="tab"
                   aria-selected={mode === 'target'}
                   onClick={() => setMode('target')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap text-center cursor-pointer ${
                     mode === 'target'
                       ? 'bg-white text-zinc-900 shadow-xs'
                       : 'text-zinc-600 hover:text-zinc-900'
@@ -1204,26 +1204,26 @@ export default function ExamPredictor() {
                 </div>
 
                 {/* Mix Strategy Switch */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                   <span className="text-xs font-medium text-zinc-600">
                     Guessing mix
                   </span>
-                  <div className="inline-flex items-center p-1 bg-zinc-100 rounded-xl">
+                  <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center p-1 bg-zinc-100 rounded-xl">
                     <button
                       type="button"
                       onClick={() => setReverseStrategy('balanced')}
-                      className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap text-center cursor-pointer ${
                         reverseStrategy === 'balanced'
                           ? 'bg-white text-zinc-900 shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-900'
                       }`}
                     >
-                      Balanced (2 & 1 removed)
+                      Balanced (2 & 1)
                     </button>
                     <button
                       type="button"
                       onClick={() => setReverseStrategy('conservative')}
-                      className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap text-center cursor-pointer ${
                         reverseStrategy === 'conservative'
                           ? 'bg-white text-zinc-900 shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-900'
@@ -1303,7 +1303,7 @@ export default function ExamPredictor() {
                     })}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                     <div className="text-xs sm:text-sm text-zinc-600 font-mono tabular-nums">
                       Mark{' '}
                       <strong className="text-zinc-900">
@@ -1318,7 +1318,7 @@ export default function ExamPredictor() {
                     <button
                       type="button"
                       onClick={handleApplyPlanToEstimator}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
                     >
                       <span>Load into estimator</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden={true} />
@@ -1455,55 +1455,92 @@ export default function ExamPredictor() {
                     </div>
                   </div>
 
-                  <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 overflow-x-auto">
+                  <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6">
                     <h3 className="font-display text-base font-semibold text-zinc-900 mb-3">
                       Breakdown by category
                     </h3>
-                    <table className="w-full text-left border-collapse text-sm">
-                      <thead>
-                        <tr className="border-b border-zinc-200/80 text-zinc-500">
-                          <th className="py-2 pr-4 font-medium">Category</th>
-                          <th className="py-2 px-4 font-medium text-right">Choices</th>
-                          <th className="py-2 px-4 font-medium text-right">Count</th>
-                          <th className="py-2 px-4 font-medium text-right">Expected / Q</th>
-                          <th className="py-2 pl-4 font-medium text-right">Contribution</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-100">
-                        {result.breakdown.map((row) => (
-                          <tr key={row.key} className="text-zinc-800">
-                            <td className="py-2.5 pr-4 font-medium">{row.label}</td>
-                            <td className="py-2.5 px-4 text-right font-mono tabular-nums text-zinc-600">
-                              {row.remainingChoices}
-                            </td>
-                            <td className="py-2.5 px-4 text-right font-mono tabular-nums">
-                              {row.count}
-                            </td>
-                            <td className="py-2.5 px-4 text-right font-mono tabular-nums text-zinc-600">
-                              {row.expectedPerQuestion >= 0 ? '+' : ''}
-                              {row.expectedPerQuestion.toFixed(2)}
-                            </td>
-                            <td className="py-2.5 pl-4 text-right font-mono tabular-nums font-medium text-zinc-900">
+
+                    {/* Mobile Stacked List */}
+                    <div className="sm:hidden divide-y divide-zinc-100 text-sm">
+                      {result.breakdown.map((row) => (
+                        <div key={row.key} className="py-3 first:pt-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-medium text-zinc-900">
+                              {row.label}
+                            </span>
+                            <span className="font-mono tabular-nums font-semibold text-zinc-900">
                               {row.subtotal >= 0 ? '+' : ''}
                               {row.subtotal.toFixed(2)}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex items-center justify-between text-xs text-zinc-500 font-mono tabular-nums">
+                            <span>
+                              {row.count} Qs · {row.remainingChoices}{' '}
+                              {row.remainingChoices === 1 ? 'choice' : 'choices'}
+                            </span>
+                            <span>
+                              {row.expectedPerQuestion >= 0 ? '+' : ''}
+                              {row.expectedPerQuestion.toFixed(2)} / Q
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                      <div className="pt-3 flex items-baseline justify-between font-semibold text-zinc-900">
+                        <span>Total ({result.attemptedQuestions} Qs)</span>
+                        <span className="font-mono tabular-nums text-emerald-800">
+                          {result.expectedScore.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden sm:block overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                          <tr className="border-b border-zinc-200/80 text-zinc-500">
+                            <th className="py-2 pr-4 font-medium">Category</th>
+                            <th className="py-2 px-4 font-medium text-right">Choices</th>
+                            <th className="py-2 px-4 font-medium text-right">Count</th>
+                            <th className="py-2 px-4 font-medium text-right">Expected / Q</th>
+                            <th className="py-2 pl-4 font-medium text-right">Contribution</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100">
+                          {result.breakdown.map((row) => (
+                            <tr key={row.key} className="text-zinc-800">
+                              <td className="py-2.5 pr-4 font-medium">{row.label}</td>
+                              <td className="py-2.5 px-4 text-right font-mono tabular-nums text-zinc-600">
+                                {row.remainingChoices}
+                              </td>
+                              <td className="py-2.5 px-4 text-right font-mono tabular-nums">
+                                {row.count}
+                              </td>
+                              <td className="py-2.5 px-4 text-right font-mono tabular-nums text-zinc-600">
+                                {row.expectedPerQuestion >= 0 ? '+' : ''}
+                                {row.expectedPerQuestion.toFixed(2)}
+                              </td>
+                              <td className="py-2.5 pl-4 text-right font-mono tabular-nums font-medium text-zinc-900">
+                                {row.subtotal >= 0 ? '+' : ''}
+                                {row.subtotal.toFixed(2)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr className="border-t border-zinc-200/80 font-semibold text-zinc-900">
+                            <td className="pt-3 pr-4">Total expected score</td>
+                            <td className="pt-3 px-4" />
+                            <td className="pt-3 px-4 text-right font-mono tabular-nums">
+                              {result.attemptedQuestions}
+                            </td>
+                            <td className="pt-3 px-4" />
+                            <td className="pt-3 pl-4 text-right font-mono tabular-nums text-emerald-800">
+                              {result.expectedScore.toFixed(2)}
                             </td>
                           </tr>
-                        ))}
-                      </tbody>
-                      <tfoot>
-                        <tr className="border-t border-zinc-200/80 font-semibold text-zinc-900">
-                          <td className="pt-3 pr-4">Total expected score</td>
-                          <td className="pt-3 px-4" />
-                          <td className="pt-3 px-4 text-right font-mono tabular-nums">
-                            {result.attemptedQuestions}
-                          </td>
-                          <td className="pt-3 px-4" />
-                          <td className="pt-3 pl-4 text-right font-mono tabular-nums text-emerald-800">
-                            {result.expectedScore.toFixed(2)}
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                        </tfoot>
+                      </table>
+                    </div>
                   </div>
                 </motion.div>
               )}
