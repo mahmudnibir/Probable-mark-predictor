@@ -1,0 +1,8 @@
+{
+  "name": "Exam Mark Predictor",
+  "description": "Estimate your expected exam score, skipped questions, and success rate using negative marking and option-elimination probability rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
