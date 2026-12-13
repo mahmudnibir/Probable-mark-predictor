@@ -189,3 +189,196 @@ export function calculateScore(
     ],
   };
 }
+
+export type ReverseStrategy = 'balanced' | 'conservative';
+
+export type ReversePlanResult = {
+  targetScore: number;
+  maxPossibleScore: number;
+  totalQuestions: number;
+  isTargetExceedsMax: boolean;
+  isReachableWithCertain: boolean;
+  minCertainNeeded: number;
+  suggestedAutoCertain: number;
+  counts: AnswerCounts;
+  skippedQuestions: number;
+  attemptedQuestions: number;
+  projectedScore: number;
+  maxScoreWithCurrentCertain: number;
+  breakdown: CategoryBreakdown[];
+};
+
+export function calculateReversePlan(
+  settings: ExamSettings,
+  rawTargetScore: number,
+  customCertainCount: number | null,
+  strategy: ReverseStrategy = 'balanced'
+): ReversePlanResult {
+  const totalQuestions =
+    Number.isFinite(settings.totalQuestions) && settings.totalQuestions > 0
+      ? Math.floor(settings.totalQuestions)
+      : 0;
+  const marksPerQuestion = Number.isFinite(settings.marksPerQuestion)
+    ? settings.marksPerQuestion
+    : 0;
+  const negativeMark = Number.isFinite(settings.negativeMark)
+    ? settings.negativeMark
+    : 0;
+  const optionsPerQuestion =
+    Number.isFinite(settings.optionsPerQuestion) && settings.optionsPerQuestion > 0
+      ? settings.optionsPerQuestion
+      : 4;
+
+  const targetScore = Number.isFinite(rawTargetScore) ? Math.max(0, rawTargetScore) : 0;
+  const maxPossibleScore = totalQuestions * marksPerQuestion;
+  const isTargetExceedsMax = targetScore > maxPossibleScore + 1e-9;
+
+  const eCertain = marksPerQuestion;
+  const elim2Choices = optionsPerQuestion - 2;
+  const elim1Choices = optionsPerQuestion - 1;
+  const blindChoices = optionsPerQuestion;
+
+  const eElim2 =
+    elim2Choices > 0
+      ? expectedMarksForRemainingChoices(marksPerQuestion, negativeMark, elim2Choices)
+      : -Infinity;
+  const eElim1 =
+    elim1Choices > 0
+      ? expectedMarksForRemainingChoices(marksPerQuestion, negativeMark, elim1Choices)
+      : -Infinity;
+  const eBlind = expectedMarksForRemainingChoices(
+    marksPerQuestion,
+    negativeMark,
+    blindChoices
+  );
+
+  const bestGuessRate = Math.max(0, eElim2, eElim1, eBlind);
+
+  // Minimum certain questions needed so that remaining questions at bestGuessRate can reach target
+  let minCertainNeeded = totalQuestions;
+  if (isTargetExceedsMax) {
+    minCertainNeeded = totalQuestions;
+  } else {
+    for (let c = 0; c <= totalQuestions; c++) {
+      const maxWithC = c * eCertain + (totalQuestions - c) * bestGuessRate;
+      if (maxWithC >= targetScore - 1e-9) {
+        minCertainNeeded = c;
+        break;
+      }
+    }
+  }
+
+  // Suggested realistic certain count (~80% of target, clamped between minCertainNeeded and totalQuestions)
+  const rawIdealCertain =
+    eCertain > 0 ? Math.round((Math.min(targetScore, maxPossibleScore) / eCertain) * 0.8) : 0;
+  const suggestedAutoCertain = Math.min(
+    totalQuestions,
+    Math.max(minCertainNeeded, rawIdealCertain)
+  );
+
+  const certainCount =
+    customCertainCount === null
+      ? suggestedAutoCertain
+      : Math.min(totalQuestions, Math.max(0, Math.floor(customCertainCount)));
+
+  const remainingQuestions = Math.max(0, totalQuestions - certainCount);
+  const maxScoreWithCurrentCertain =
+    certainCount * eCertain + remainingQuestions * bestGuessRate;
+  const isReachableWithCertain =
+    !isTargetExceedsMax && maxScoreWithCurrentCertain >= targetScore - 1e-9;
+
+  const remainingNeeded = targetScore - certainCount * eCertain;
+
+  let elim2Count = 0;
+  let elim1Count = 0;
+  let blindCount = 0;
+
+  if (remainingNeeded > 1e-9 && remainingQuestions > 0) {
+    const canElim2 = elim2Choices > 0 && eElim2 > 1e-9;
+    const canElim1 = elim1Choices > 0 && eElim1 > 1e-9;
+    const canBlind = eBlind > 1e-9;
+
+    if (!isReachableWithCertain) {
+      // Best-effort fill using the strongest positive guessing tier
+      if (canElim2) {
+        elim2Count = remainingQuestions;
+      } else if (canElim1) {
+        elim1Count = remainingQuestions;
+      } else if (canBlind) {
+        blindCount = remainingQuestions;
+      }
+    } else if (strategy === 'balanced' && canElim2 && canElim1) {
+      // Realistic mix (~60% 2-removed, ~40% 1-removed) tuned to hit remainingNeeded
+      const mixRate = 0.6 * eElim2 + 0.4 * eElim1;
+      const estTotal = Math.min(
+        remainingQuestions,
+        Math.max(1, Math.ceil((remainingNeeded - 1e-9) / mixRate))
+      );
+      elim2Count = Math.round(estTotal * 0.6);
+      elim1Count = estTotal - elim2Count;
+
+      while (elim2Count * eElim2 + elim1Count * eElim1 < remainingNeeded - 1e-9) {
+        if (elim2Count + elim1Count < remainingQuestions) {
+          elim2Count += 1;
+        } else if (elim1Count > 0) {
+          elim1Count -= 1;
+          elim2Count += 1;
+        } else {
+          break;
+        }
+      }
+    } else {
+      // Conservative / minimum total guesses: prioritize highest expected-value tier first
+      let leftToCover = remainingNeeded;
+      let leftQuestions = remainingQuestions;
+
+      if (canElim2 && leftToCover > 1e-9 && leftQuestions > 0) {
+        elim2Count = Math.min(leftQuestions, Math.ceil((leftToCover - 1e-9) / eElim2));
+        leftToCover -= elim2Count * eElim2;
+        leftQuestions -= elim2Count;
+      }
+      if (canElim1 && leftToCover > 1e-9 && leftQuestions > 0) {
+        elim1Count = Math.min(leftQuestions, Math.ceil((leftToCover - 1e-9) / eElim1));
+        leftToCover -= elim1Count * eElim1;
+        leftQuestions -= elim1Count;
+      }
+      if (canBlind && leftToCover > 1e-9 && leftQuestions > 0) {
+        blindCount = Math.min(leftQuestions, Math.ceil((leftToCover - 1e-9) / eBlind));
+      }
+    }
+  }
+
+  const counts: AnswerCounts = {
+    certain: certainCount,
+    eliminatedTwo: elim2Count,
+    eliminatedOne: elim1Count,
+    blindGuess: blindCount,
+  };
+
+  const forward = calculateScore(
+    {
+      totalQuestions,
+      marksPerQuestion,
+      negativeMark,
+      optionsPerQuestion,
+    },
+    counts
+  );
+
+  return {
+    targetScore,
+    maxPossibleScore,
+    totalQuestions,
+    isTargetExceedsMax,
+    isReachableWithCertain,
+    minCertainNeeded,
+    suggestedAutoCertain,
+    counts,
+    skippedQuestions: forward.skippedQuestions,
+    attemptedQuestions: forward.attemptedQuestions,
+    projectedScore: forward.expectedScore,
+    maxScoreWithCurrentCertain,
+    breakdown: forward.breakdown,
+  };
+}
+

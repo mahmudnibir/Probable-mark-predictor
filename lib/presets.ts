@@ -610,9 +610,7 @@ export function resolveUnitPreset(unit: UniversityUnitPreset): ResolvedUnitPrese
 
   if (isWrittenOnly) {
     notes.push(
-      `This unit uses a written exam format${
-        unit.total_marks !== null ? ` (${unit.total_marks} total marks)` : ''
-      }${unit.mcq_count === 0 ? ' with 0 MCQs' : ''}. Option-elimination MCQ prediction does not directly apply unless you enter custom MCQ practice numbers below.`
+      `Written exam (${unit.total_marks ?? 'N/A'} marks, 0 MCQs) — MCQ prediction applies only if practicing custom MCQs.`
     );
     return {
       settingsPatch,
@@ -629,23 +627,21 @@ export function resolveUnitPreset(unit: UniversityUnitPreset): ResolvedUnitPrese
     settingsPatch.totalQuestions = unit.mcq_count;
     settingsPatch.marksPerQuestion = inferredMarks;
     notes.push(
-      `Marks per question (${inferredMarks}) calculated from ${unit.total_marks} total marks ÷ ${unit.mcq_count} MCQs. Adjust below if section weights differ.`
+      `${inferredMarks} marks/Q inferred from ${unit.total_marks} ÷ ${unit.mcq_count} MCQs.`
     );
   } else if (unit.exam_type === 'MCQ' && unit.total_marks !== null && unit.total_marks <= 120) {
     settingsPatch.totalQuestions = unit.total_marks;
     settingsPatch.marksPerQuestion = 1;
     notes.push(
-      `Total marks (${unit.total_marks}) and negative mark (-${unit.negative_marking}) are specified, while exact MCQ count and marks per question are not listed. Defaulted to ${unit.total_marks} MCQs × 1 mark — adjust below if needed.`
+      `Assumed ${unit.total_marks} MCQs × 1 mark — adjust if your paper differs.`
     );
   } else if (unit.exam_type === 'MCQ' && unit.total_marks !== null && unit.total_marks > 120) {
     notes.push(
-      `Total marks (${unit.total_marks}) and negative mark (-${unit.negative_marking}) are specified, while exact MCQ count and marks per question are not listed. Please set your MCQ count and marks per question below.`
+      `MCQ count not specified (${unit.total_marks} total marks) — verify Qs & marks/Q below.`
     );
   } else {
     notes.push(
-      `${unit.exam_type} format${
-        unit.total_marks !== null ? ` (${unit.total_marks} total marks)` : ''
-      }. Negative mark (-${unit.negative_marking}) applied — please verify your MCQ count and marks per question below.`
+      `${unit.exam_type} format — enter your MCQ count & marks/Q below.`
     );
   }
 
