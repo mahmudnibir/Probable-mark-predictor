@@ -1,5 +1,12 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, DM_Sans, IBM_Plex_Mono } from 'next/font/google';
+import {
+  getGithubUrl,
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+} from '@/lib/seo';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -23,51 +30,83 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: 'swap',
 });
 
-function resolveMetadataBase(): URL {
-  const rawUrl = process.env.APP_URL?.trim();
-  if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
-    try {
-      return new URL(rawUrl);
-    } catch {
-      return new URL('http://localhost:3000');
-    }
-  }
-  return new URL('http://localhost:3000');
-}
-
-const APP_TITLE = 'Exam Mark Predictor – Expected Score & Target Planner';
-const APP_DESCRIPTION =
-  'Estimate your expected exam score with negative marking and option elimination, load 2026–2027 admission presets, or plan a target score.';
+const siteUrl = getSiteUrl();
+const githubUrl = getGithubUrl();
 
 export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
-  title: APP_TITLE,
-  description: APP_DESCRIPTION,
+  metadataBase: siteUrl,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'exam mark predictor',
+    'negative marking calculator',
+    'MCQ score estimator',
+    'option elimination probability',
+    'target score planner',
+    'Bangladesh university admission calculator',
+    'Medical MBBS admission mark calculator',
+    'DU admission negative marking',
+    'GST admission mark calculator',
+    'JU RUET CUET KUET BUP admission',
+  ],
+  authors: githubUrl ? [{ name: SITE_NAME, url: githubUrl }] : [{ name: SITE_NAME }],
+  creator: SITE_NAME,
   alternates: {
     canonical: '/',
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   openGraph: {
-    title: APP_TITLE,
-    description: APP_DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: '/',
-    siteName: 'Exam Mark Predictor',
+    siteName: SITE_NAME,
     type: 'website',
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: APP_TITLE,
-    description: APP_DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'Exam Mark Predictor',
+  name: SITE_NAME,
+  url: siteUrl.origin,
   applicationCategory: 'EducationalApplication',
   operatingSystem: 'All',
-  description: APP_DESCRIPTION,
+  inLanguage: ['en', 'bn'],
+  isAccessibleForFree: true,
+  description: SITE_DESCRIPTION,
+  featureList: [
+    'Expected MCQ score calculation with negative marking',
+    'Option-elimination probability breakdown across 4 confidence tiers',
+    'Reverse target score planner',
+    '2026–2027 Bangladesh university admission exam presets',
+  ],
+  ...(githubUrl
+    ? {
+        sameAs: [githubUrl],
+        codeRepository: githubUrl,
+        author: {
+          '@type': 'Person',
+          url: githubUrl,
+        },
+      }
+    : {}),
   offers: {
     '@type': 'Offer',
     price: '0',

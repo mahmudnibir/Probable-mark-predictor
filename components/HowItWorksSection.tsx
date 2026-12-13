@@ -10,6 +10,8 @@ import {
   Scale,
   TrendingUp,
 } from 'lucide-react';
+import SiteFooter from '@/components/SiteFooter';
+import { ADMISSION_PRESETS_2026_2027 } from '@/lib/presets';
 
 type ExampleScheme = {
   id: string;
@@ -336,7 +338,53 @@ export default function HowItWorksSection() {
             অপশন বাদ দিতে পারলে সঠিক হওয়ার সম্ভাবনা বাড়ে; কোনো স্তরে সম্ভাব্য নম্বর ঋণাত্মক হলে প্রশ্নটি ছেড়ে দেওয়া (Skip) নিরাপদ।
           </p>
         </section>
+
+        {/* Crawlable Supported Admission Presets Index */}
+        <section className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6">
+          <div className="pb-3 border-b border-zinc-200/80 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-zinc-900">
+              Supported 2026–2027 admission presets
+            </h2>
+            <span className="text-xs text-zinc-500">
+              {ADMISSION_PRESETS_2026_2027.country} ·{' '}
+              {ADMISSION_PRESETS_2026_2027.universities.length} systems
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs">
+            {ADMISSION_PRESETS_2026_2027.universities.map((uni) => (
+              <div
+                key={uni.id}
+                className="pb-2.5 border-b border-zinc-100 flex flex-col gap-0.5"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-zinc-900">
+                    {uni.short_name} — {uni.name}
+                  </span>
+                  <span className="text-zinc-500 shrink-0">
+                    {uni.admission_system}
+                  </span>
+                </div>
+                <p className="text-zinc-500 font-mono tabular-nums">
+                  {uni.units
+                    .map(
+                      (u) =>
+                        `${u.unit}: ${u.exam_type}${
+                          u.total_marks !== null ? ` (${u.total_marks})` : ''
+                        }${
+                          u.negative_marking > 0
+                            ? ` · -${u.negative_marking}`
+                            : ' · 0 neg'
+                        }`
+                    )
+                    .join(' | ')}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
   Target,
 } from 'lucide-react';
 import CustomSelect, { CustomSelectOption } from '@/components/CustomSelect';
+import SiteFooter from '@/components/SiteFooter';
 import {
   AnswerCounts,
   calculateReversePlan,
@@ -1548,6 +1549,7 @@ export default function ExamPredictor() {
           </section>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }
