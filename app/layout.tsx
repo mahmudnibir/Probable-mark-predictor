@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, DM_Sans, IBM_Plex_Mono } from 'next/font/google';
 import {
   getGithubUrl,
@@ -33,11 +33,30 @@ const ibmPlexMono = IBM_Plex_Mono({
 const siteUrl = getSiteUrl();
 const githubUrl = getGithubUrl();
 
+export const viewport: Viewport = {
+  themeColor: '#047857',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'MarkPredict',
+  },
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
   keywords: [
     'exam mark predictor',
     'negative marking calculator',

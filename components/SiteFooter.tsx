@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { Language, TRANSLATIONS } from '@/lib/i18n';
 
 function resolveClientGithubUrl(): string | null {
   const raw = process.env.NEXT_PUBLIC_GITHUB_URL?.trim();
@@ -11,18 +12,21 @@ function resolveClientGithubUrl(): string | null {
   return raw;
 }
 
-export default function SiteFooter() {
+type SiteFooterProps = {
+  lang?: Language;
+};
+
+export default function SiteFooter({ lang = 'en' }: SiteFooterProps) {
   const githubUrl = resolveClientGithubUrl();
+  const t = TRANSLATIONS[lang];
 
   return (
     <footer className="border-t border-zinc-200/80 bg-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-medium text-zinc-700">Exam Mark Predictor</span>
+          <span className="font-medium text-zinc-700">{t.brand}</span>
           <span aria-hidden="true">·</span>
-          <span>
-            Negative marking &amp; 2026–2027 admission score calculator
-          </span>
+          <span>{t.footerTagline}</span>
         </div>
 
         <div className="flex items-center gap-4 shrink-0">
@@ -30,7 +34,7 @@ export default function SiteFooter() {
             href="/how-it-works"
             className="hover:text-zinc-900 transition-colors whitespace-nowrap"
           >
-            How it works
+            {t.navHowItWorks}
           </Link>
 
           {githubUrl && (

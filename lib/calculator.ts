@@ -28,6 +28,11 @@ export type ScoreResult = {
   attemptedQuestions: number;
   maxPossibleScore: number;
   exceedsTotalQuestions: boolean;
+  standardDeviation: number;
+  likelyLow: number;
+  likelyHigh: number;
+  worstPossibleScore: number;
+  bestPossibleScore: number;
   breakdown: CategoryBreakdown[];
 };
 
@@ -146,6 +151,35 @@ export function calculateScore(
   const successRate =
     maxPossibleScore !== 0 ? (expectedScore / maxPossibleScore) * 100 : 0;
 
+  const tierVariance = (count: number, remainingChoices: number): number => {
+    if (count <= 0 || remainingChoices <= 1) return 0;
+    const p = 1 / remainingChoices;
+    return count * p * (1 - p) * (marksPerQuestion + negativeMark) ** 2;
+  };
+
+  const totalVariance =
+    tierVariance(eliminatedTwoCount, eliminatedTwoChoices) +
+    tierVariance(eliminatedOneCount, eliminatedOneChoices) +
+    tierVariance(blindGuessCount, blindGuessChoices);
+
+  const standardDeviation = Math.sqrt(Math.max(0, totalVariance));
+  const guessingCount =
+    Math.max(0, eliminatedTwoCount) +
+    Math.max(0, eliminatedOneCount) +
+    Math.max(0, blindGuessCount);
+  const certainMarks = Math.max(0, certainCount) * marksPerQuestion;
+  const worstPossibleScore = certainMarks - guessingCount * negativeMark;
+  const bestPossibleScore = certainMarks + guessingCount * marksPerQuestion;
+  const z80 = 1.2816;
+  const likelyLow = Math.max(
+    worstPossibleScore,
+    expectedScore - z80 * standardDeviation
+  );
+  const likelyHigh = Math.min(
+    bestPossibleScore,
+    expectedScore + z80 * standardDeviation
+  );
+
   return {
     expectedScore,
     skippedQuestions,
@@ -153,6 +187,11 @@ export function calculateScore(
     attemptedQuestions,
     maxPossibleScore,
     exceedsTotalQuestions: attemptedQuestions > totalQuestions,
+    standardDeviation,
+    likelyLow,
+    likelyHigh,
+    worstPossibleScore,
+    bestPossibleScore,
     breakdown: [
       {
         key: 'certain',
@@ -381,4 +420,162 @@ export function calculateReversePlan(
     breakdown: forward.breakdown,
   };
 }
+
+export type GpaRulePreset = {
+  id: string;
+  label: string;
+  sscMultiplier: number;
+  hscMultiplier: number;
+};
+
+export const GPA_RULE_PRESETS: GpaRulePreset[] = [
+  {
+    id: 'bd-100',
+    label: 'SSC × 10 + HSC × 10 (100)',
+    sscMultiplier: 10,
+    hscMultiplier: 10,
+  },
+  {
+    id: 'bd-200',
+    label: 'SSC × 15 + HSC × 25 (200)',
+    sscMultiplier: 15,
+    hscMultiplier: 25,
+  },
+  {
+    id: 'bd-50',
+    label: 'SSC × 4 + HSC × 6 (50)',
+    sscMultiplier: 4,
+    hscMultiplier: 6,
+  },
+  {
+    id: 'bd-20-equal',
+    label: 'SSC × 2 + HSC × 2 (20)',
+    sscMultiplier: 2,
+    hscMultiplier: 2,
+  },
+  {
+    id: 'bd-20-ju',
+    label: 'SSC × 1.5 + HSC × 2.5 (20)',
+    sscMultiplier: 1.5,
+    hscMultiplier: 2.5,
+  },
+  {
+    id: 'custom',
+    label: 'Custom multipliers',
+    sscMultiplier: 10,
+    hscMultiplier: 10,
+  },
+];
+
+export function getRecommendedGpaRuleId(universityId: string): string {
+  if (universityId === 'du' || universityId === 'jnu') return 'bd-20-equal';
+  if (universityId === 'ju') return 'bd-20-ju';
+  if (universityId === 'agri') return 'bd-50';
+  return 'bd-100';
+}
+
+export function calculateGpaMerit(
+  rawSscGpa: number,
+  rawHscGpa: number,
+  sscMultiplier: number,
+  hscMultiplier: number
+): { gpaScore: number; maxGpaScore: number } {
+  const ssc = Math.min(5, Math.max(0, Number.isFinite(rawSscGpa) ? rawSscGpa : 0));
+  const hsc = Math.min(5, Math.max(0, Number.isFinite(rawHscGpa) ? rawHscGpa : 0));
+  const m1 = Math.max(0, Number.isFinite(sscMultiplier) ? sscMultiplier : 0);
+  const m2 = Math.max(0, Number.isFinite(hscMultiplier) ? hscMultiplier : 0);
+
+  return {
+    gpaScore: ssc * m1 + hsc * m2,
+    maxGpaScore: 5 * m1 + 5 * m2,
+  };
+}
+
+export type SubjectInputRow = {
+  id: string;
+  name: string;
+  certain: string;
+  eliminatedTwo: string;
+  eliminatedOne: string;
+  blindGuess: string;
+};
+
+export type SubjectResultRow = {
+  id: string;
+  name: string;
+  attempted: number;
+  expectedScore: number;
+  likelyLow: number;
+  likelyHigh: number;
+  certain: number;
+  guesses: number;
+};
+
+export function getDefaultSubjectsForPreset(universityId: string): SubjectInputRow[] {
+  let names: string[];
+  if (universityId === 'medical' || universityId === 'afmc' || universityId === 'amc') {
+    names = ['Biology', 'Chemistry', 'Physics', 'English', 'General Knowledge'];
+  } else if (universityId === 'agri') {
+    names = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'English'];
+  } else if (
+    universityId === 'ruet' ||
+    universityId === 'cuet' ||
+    universityId === 'kuet' ||
+    universityId === 'buet' ||
+    universityId === 'butex' ||
+    universityId === 'mist' ||
+    universityId === 'iut'
+  ) {
+    names = ['Physics', 'Chemistry', 'Mathematics', 'English'];
+  } else {
+    names = ['Physics', 'Chemistry', 'Mathematics', 'Biology'];
+  }
+
+  return names.map((name, index) => ({
+    id: `sub-${index + 1}`,
+    name,
+    certain: '0',
+    eliminatedTwo: '0',
+    eliminatedOne: '0',
+    blindGuess: '0',
+  }));
+}
+
+export function aggregateSubjectCounts(subjects: SubjectInputRow[]): AnswerCounts {
+  return subjects.reduce<AnswerCounts>(
+    (acc, row) => ({
+      certain: acc.certain + parseIntegerInput(row.certain),
+      eliminatedTwo: acc.eliminatedTwo + parseIntegerInput(row.eliminatedTwo),
+      eliminatedOne: acc.eliminatedOne + parseIntegerInput(row.eliminatedOne),
+      blindGuess: acc.blindGuess + parseIntegerInput(row.blindGuess),
+    }),
+    { certain: 0, eliminatedTwo: 0, eliminatedOne: 0, blindGuess: 0 }
+  );
+}
+
+export function calculateSubjectResults(
+  settings: ExamSettings,
+  subjects: SubjectInputRow[]
+): SubjectResultRow[] {
+  return subjects.map((row) => {
+    const counts: AnswerCounts = {
+      certain: parseIntegerInput(row.certain),
+      eliminatedTwo: parseIntegerInput(row.eliminatedTwo),
+      eliminatedOne: parseIntegerInput(row.eliminatedOne),
+      blindGuess: parseIntegerInput(row.blindGuess),
+    };
+    const res = calculateScore(settings, counts);
+    return {
+      id: row.id,
+      name: row.name.trim() || 'Untitled subject',
+      attempted: res.attemptedQuestions,
+      expectedScore: res.expectedScore,
+      likelyLow: res.likelyLow,
+      likelyHigh: res.likelyHigh,
+      certain: counts.certain,
+      guesses: counts.eliminatedTwo + counts.eliminatedOne + counts.blindGuess,
+    };
+  });
+}
+
 
